@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsyLabs — Strategic Platform Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --ink-mid: #3a3832;
+    --ink-soft: #6b6860;
+    --ink-faint: #a8a49e;
+    --paper: #f9f7f4;
+    --paper-2: #f1ede8;
+    --paper-3: #e8e2da;
+    --accent: #c0392b;
+    --accent-warm: #e67e22;
+    --accent-ok: #27ae60;
+    --accent-warn: #e67e22;
+    --accent-crit: #c0392b;
+    --border: rgba(15,14,12,0.12);
+    --border-strong: rgba(15,14,12,0.22);
+    --rule: 1px solid var(--border);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* TYPOGRAPHY */
+  .display { font-family: 'DM Serif Display', serif; font-weight: 400; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.1; font-weight: 400; }
+  h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; font-weight: 400; }
+  h3 { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+  p { color: var(--ink-mid); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(249,247,244,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: var(--rule);
+  }
+  .nav-brand { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--ink); text-decoration: none; }
+  .nav-brand span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { font-size: 0.8rem; font-weight: 500; color: var(--ink-soft); text-decoration: none; letter-spacing: 0.04em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-label { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--ink-faint); }
+
+  /* LAYOUT */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 2rem; }
+  .container-wide { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+  section { padding: 6rem 0; border-bottom: var(--rule); }
+  section:last-child { border-bottom: none; }
+
+  /* HERO */
+  .hero {
+    padding: 12rem 0 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 39px, var(--border) 39px, var(--border) 40px);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    color: var(--accent); letter-spacing: 0.08em;
+    margin-bottom: 2rem;
+  }
+  .hero-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+  .hero h1 { max-width: 700px; margin-bottom: 1.5rem; }
+  .hero-italic { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--ink-soft); max-width: 540px;
+    line-height: 1.75; margin-bottom: 2.5rem;
+  }
+  .hero-meta {
+    display: flex; gap: 2.5rem; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--ink-faint); padding-top: 2rem; border-top: var(--rule);
+  }
+  .hero-meta span strong { color: var(--ink-soft); display: block; font-size: 0.85rem; font-family: 'Inter', sans-serif; font-weight: 500; margin-bottom: 0.1rem; }
+
+  /* VERDICT BAND */
+  .verdict-band {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3.5rem 0;
+  }
+  .verdict-band .container { display: flex; gap: 3rem; flex-wrap: wrap; align-items: flex-start; }
+  .verdict-col { flex: 1; min-width: 220px; }
+  .verdict-label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; color: rgba(249,247,244,0.45); margin-bottom: 0.5rem; }
+  .verdict-score { font-family: 'DM Serif Display', serif; font-size: 3.2rem; line-height: 1; }
+  .verdict-score.red { color: var(--accent); }
+  .verdict-score.amber { color: var(--accent-warm); }
+  .verdict-score.green { color: #2ecc71; }
+  .verdict-desc { font-size: 0.85rem; color: rgba(249,247,244,0.65); margin-top: 0.4rem; line-height: 1.5; }
+
+  /* SECTION HEADERS */
+  .section-head { margin-bottom: 3.5rem; }
+  .section-head h3 { margin-bottom: 0.8rem; }
+  .section-head h2 { margin-bottom: 1rem; }
+  .section-head p { font-size: 1rem; color: var(--ink-soft); max-width: 560px; }
+
+  /* DIAGNOSTIC GRID */
+  .diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; background: var(--border-strong); border: 1.5px solid var(--border-strong); }
+  .diag-header { display: contents; }
+  .diag-header > div { background: var(--ink); color: var(--paper); padding: 0.85rem 1.25rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .diag-row { display: contents; }
+  .diag-cell { background: var(--paper); padding: 1.4rem 1.25rem; }
+  .diag-cell.dim { background: var(--paper-2); }
+  .diag-dim-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .diag-claim { font-size: 0.88rem; color: var(--ink-mid); line-height: 1.55; }
+  .diag-reality { font-size: 0.88rem; color: var(--ink-mid); line-height: 1.55; }
+  .gap-badge {
+    display: inline-block; margin-top: 0.6rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; font-weight: 500;
+    padding: 0.2rem 0.55rem; border-radius: 2px; letter-spacing: 0.04em;
+  }
+  .gap-high { background: rgba(192,57,43,0.1); color: var(--accent-crit); }
+  .gap-med { background: rgba(230,126,34,0.1); color: var(--accent-warn); }
+  .gap-low { background: rgba(39,174,96,0.1); color: var(--accent-ok); }
+
+  /* WHAT WORKS */
+  .strengths-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .strength-card {
+    padding: 1.75rem; border: var(--rule); position: relative;
+    background: var(--paper);
+  }
+  .strength-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent-ok);
+  }
+  .strength-card h4 { font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-bottom: 0.6rem; }
+  .strength-card p { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.6; }
+
+  /* FUNNEL DIAGRAM */
+  .funnel-wrap { background: var(--paper-2); padding: 3rem; border: var(--rule); margin-top: 2rem; }
+  .funnel-stage {
+    display: flex; align-items: flex-start; gap: 1.5rem; padding: 1.5rem;
+    background: var(--paper); border: var(--rule); position: relative;
+    margin-bottom: 0;
+  }
+  .funnel-stage + .funnel-stage { border-top: none; }
+  .funnel-num {
+    width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 500;
+    flex-shrink: 0; margin-top: 0.15rem;
+  }
+  .funnel-ok .funnel-num { background: rgba(39,174,96,0.12); color: var(--accent-ok); }
+  .funnel-warn .funnel-num { background: rgba(230,126,34,0.12); color: var(--accent-warm); }
+  .funnel-crit .funnel-num { background: rgba(192,57,43,0.1); color: var(--accent); }
+  .funnel-content h4 { font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-bottom: 0.35rem; }
+  .funnel-content p { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.6; }
+  .funnel-problem {
+    margin-top: 0.65rem; font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace; color: var(--accent);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .funnel-problem::before { content: '↳'; }
+  .funnel-arrow { text-align: center; color: var(--ink-faint); font-size: 1.2rem; padding: 0.5rem 0; background: var(--paper-2); }
+
+  /* THREAT TABLE */
+  .threat-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+  .threat-table th {
+    text-align: left; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-soft); padding: 0.75rem 1rem;
+    border-bottom: 2px solid var(--border-strong); background: var(--paper-2);
+  }
+  .threat-table td { padding: 1.1rem 1rem; border-bottom: var(--rule); font-size: 0.88rem; color: var(--ink-mid); vertical-align: top; }
+  .threat-table tr:last-child td { border-bottom: none; }
+  .threat-table tr:hover td { background: var(--paper-2); }
+  .threat-level {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    padding: 0.2rem 0.5rem; border-radius: 2px;
+  }
+  .tl-critical { background: rgba(192,57,43,0.1); color: var(--accent-crit); }
+  .tl-high { background: rgba(230,126,34,0.1); color: var(--accent-warn); }
+  .tl-medium { background: rgba(39,174,96,0.1); color: var(--accent-ok); }
+
+  /* ROADMAP */
+  .roadmap { display: flex; flex-direction: column; gap: 0; margin-top: 2rem; }
+  .roadmap-phase {
+    display: grid; grid-template-columns: 180px 1fr;
+    border: var(--rule); background: var(--paper);
+  }
+  .roadmap-phase + .roadmap-phase { border-top: none; }
+  .roadmap-phase-left {
+    padding: 2rem 1.5rem; border-right: var(--rule);
+    background: var(--paper-2);
+  }
+  .roadmap-phase-label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; color: var(--ink-faint); margin-bottom: 0.3rem; }
+  .roadmap-phase-title { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.4rem; }
+  .roadmap-phase-time { font-size: 0.75rem; color: var(--accent); font-weight: 500; }
+  .roadmap-phase-right { padding: 2rem; }
+  .roadmap-items { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .roadmap-items li { font-size: 0.88rem; color: var(--ink-mid); display: flex; gap: 0.6rem; align-items: flex-start; }
+  .roadmap-items li::before { content: '—'; color: var(--ink-faint); flex-shrink: 0; font-size: 0.75rem; margin-top: 0.15rem; }
+
+  /* CLOSING */
+  .closing {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6rem 0;
+    text-align: center;
+  }
+  .closing h2 { color: var(--paper); margin-bottom: 1.5rem; }
+  .closing p { color: rgba(249,247,244,0.6); max-width: 520px; margin: 0 auto 2rem; font-size: 0.95rem; }
+  .closing-accent { font-family: 'DM Serif Display', serif; font-style: italic; color: var(--accent); }
+
+  /* FOOTNOTE */
+  .footnote { padding: 2rem 0; background: var(--paper-3); }
+  .footnote .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footnote-text { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--ink-faint); }
+
+  /* PULL QUOTE */
+  .pull-quote {
+    border-left: 3px solid var(--accent);
+    padding: 1.5rem 2rem; margin: 2.5rem 0;
+    background: var(--paper-2);
+  }
+  .pull-quote p { font-family: 'DM Serif Display', serif; font-size: 1.2rem; line-height: 1.5; color: var(--ink); font-style: italic; }
+  .pull-quote cite { display: block; margin-top: 0.75rem; font-size: 0.75rem; color: var(--ink-faint); font-style: normal; font-family: 'JetBrains Mono', monospace; }
+
+  /* TECH AUDIT */
+  .tech-audit { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); margin-top: 1.5rem; }
+  .tech-cell { background: var(--paper); padding: 1.25rem 1.5rem; }
+  .tech-cell.problem { background: rgba(192,57,43,0.04); }
+  .tech-cell.solution { background: rgba(39,174,96,0.04); }
+  .tech-cell-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .tech-cell.problem .tech-cell-label { color: var(--accent); }
+  .tech-cell.solution .tech-cell-label { color: var(--accent-ok); }
+  .tech-cell ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .tech-cell ul li { font-size: 0.86rem; color: var(--ink-mid); display: flex; gap: 0.5rem; }
+  .tech-cell ul li::before { content: '·'; color: var(--ink-faint); flex-shrink: 0; }
+
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    .container, .container-wide { padding: 0 1.25rem; }
+    section { padding: 4rem 0; }
+    .hero { padding: 8rem 0 4rem; }
+    .diag-grid { grid-template-columns: 1fr; }
+    .diag-header > div:last-child { display: none; }
+    .strengths-grid { grid-template-columns: 1fr; }
+    .tech-audit { grid-template-columns: 1fr; }
+    .roadmap-phase { grid-template-columns: 1fr; }
+    .roadmap-phase-left { border-right: none; border-bottom: var(--rule); }
+    .verdict-band .container { flex-direction: column; gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">Risen <span>PsyLabs</span></a>
+  <div class="nav-links">
+    <a href="#diagnostic">Diagnostic</a>
+    <a href="#funnel">Funnel</a>
+    <a href="#threats">Threats</a>
+    <a href="#roadmap">Roadmap</a>
+  </div>
+  <span class="nav-label">Strategic Assessment · June 2026</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">INDEPENDENT PLATFORM ASSESSMENT</div>
+    <h1>
+      The idea is right.<br>
+      <span class="hero-italic">The platform is not ready for it.</span>
+    </h1>
+    <p class="hero-sub">
+      A frank diagnostic of where Risen PsyLabs stands today — and what it will take to build the behavioural intelligence platform the vision deserves.
+    </p>
+    <div class="hero-meta">
+      <span><strong>Prepared for</strong>Dr. Karthik, Founder — Risen PsyLabs</span>
+      <span><strong>Scope</strong>Platform · Business Model · Technology · Roadmap</span>
+      <span><strong>Date</strong>June 2026</span>
+      <span><strong>Classification</strong>Confidential</span>
+    </div>
+  </div>
+</section>
+
+<!-- VERDICT BAND -->
+<div class="verdict-band">
+  <div class="container">
+    <div class="verdict-col">
+      <div class="verdict-label">CONCEPT VALIDITY</div>
+      <div class="verdict-score green">Strong</div>
+      <div class="verdict-desc">The market gap is real. Indian workplaces are genuinely under-served by behavioural risk intelligence.</div>
+    </div>
+    <div class="verdict-col">
+      <div class="verdict-label">EXECUTION READINESS</div>
+      <div class="verdict-score amber">Partial</div>
+      <div class="verdict-desc">The platform has foundational pieces. The business model, reporting quality, and tech stack need significant work.</div>
+    </div>
+    <div class="verdict-col">
+      <div class="verdict-label">VISION ACHIEVABILITY (AS-IS)</div>
+      <div class="verdict-score red">Not yet</div>
+      <div class="verdict-desc">The family doctor model requires outcome tracking, proven coaching impact, and a ML-capable backbone — none of which exist today.</div>
+    </div>
+    <div class="verdict-col">
+      <div class="verdict-label">REALISTIC TIMELINE</div>
+      <div class="verdict-score amber">18–24 mo</div>
+      <div class="verdict-desc">To achieve minimum credible platform — one validated use case, clean reports, tracking, Python stack.</div>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT WORKS -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <h3>Part 1 — What the vision gets right</h3>
+      <h2>Three genuinely strong ideas</h2>
+      <p>Before the gaps, the case for what Risen has identified correctly — because these are worth protecting as the platform develops.</p>
+    </div>
+    <div class="strengths-grid">
+      <div class="strength-card">
+        <h4>The category repositioning</h4>
+        <p>Shifting from "assessment vendor" to "behavioural risk intelligence partner" is a legitimate strategic move. The crowded space of tests-and-dashboards has no one owning the question: <em>what invisible behaviour is becoming a business problem?</em> That framing is ownable.</p>
+      </div>
+      <div class="strength-card">
+        <h4>India-context specificity</h4>
+        <p>Global HR platforms (SHL, Hogan, PI) are built on Western workplace norms. The Indian salesforce, the factory shopfloor, the founder-led family business — these have distinct behavioural dynamics that generic instruments miss. Risen's instinct to own this terrain is correct.</p>
+      </div>
+      <div class="strength-card">
+        <h4>The family doctor vision</h4>
+        <p>A long-term behavioural relationship — not a one-time report — is genuinely differentiated. Family doctors, advocates, and coaches work because of continuity and context. Applied to workplace psychology, this is where the highest lifetime value lies. The vision is right even if the path is long.</p>
+      </div>
+    </div>
+
+    <div class="pull-quote" style="margin-top: 3rem;">
+      <p>"The positioning deck argues for moving the battlefield. That argument is sound. The issue is that moving the battlefield requires a different kind of weapon — and that weapon has not yet been built."</p>
+      <cite>— Platform Assessment, June 2026</cite>
+    </div>
+  </div>
+</section>
+
+<!-- DIAGNOSTIC -->
+<section id="diagnostic">
+  <div class="container">
+    <div class="section-head">
+      <h3>Part 2 — The platform diagnostic</h3>
+      <h2>What the deck claims vs what the platform is</h2>
+      <p>Across six dimensions, the gap between positioning ambition and current platform reality.</p>
+    </div>
+
+    <div class="diag-grid">
+      <div class="diag-header">
+        <div>Dimension / Claim</div>
+        <div>Observed Reality</div>
+      </div>
+
+      <div class="diag-row">
+        <div class="diag-cell dim">
+          <div class="diag-dim-label">Product Core</div>
+          <div class="diag-claim">Behavioural Risk Intelligence platform with six named product lines — HireRisk, SalesMind, WorkPulse, LeadMirror, CultureMap, LearnFit. The product "decodes the invisible workplace."</div>
+          <span class="gap-badge gap-high">Gap: High</span>
+        </div>
+        <div class="diag-cell">
+          <div class="diag-reality">What exists is a 240-tendency taxonomy — a trait inventory, re-labelled as intelligence. Trait inventories are legitimate psychometric tools, but the leap to "risk intelligence" requires validated predictive models linking these tendencies to measurable business outcomes. That link has not been demonstrated. The six product lines are naming, not architecture.</div>
+        </div>
+      </div>
+
+      <div class="diag-row">
+        <div class="diag-cell dim">
+          <div class="diag-dim-label">Delivery Model</div>
+          <div class="diag-claim">A fully online, scalable, AI-powered SaaS platform that can reach workplaces across India without physical dependency.</div>
+          <span class="gap-badge gap-high">Gap: High</span>
+        </div>
+        <div class="diag-cell">
+          <div class="diag-reality">The platform is a hybrid physical model with an online skin. The mandatory personal discussion phase after assessment is not a premium feature — it is a scalability bottleneck. Every user who completes an assessment requires a trained human to engage them. This is a consulting business, not a platform business. The two have fundamentally different unit economics.</div>
+        </div>
+      </div>
+
+      <div class="diag-row">
+        <div class="diag-cell dim">
+          <div class="diag-dim-label">Coaching Funnel</div>
+          <div class="diag-claim">Users progress from assessment through discussion into an ongoing coaching relationship, creating a "family doctor" model with lifetime value and continuity.</div>
+          <span class="gap-badge gap-high">Gap: High</span>
+        </div>
+        <div class="diag-cell">
+          <div class="diag-reality">There is no pull mechanism between the stages. Assessment creates curiosity — not urgency. Discussion has no clear value proposition of its own. Coaching asks for significant time, money and vulnerability investment with no demonstrated outcome proof. Without tracking, before-after scores, or published case outcomes, the coaching program asks for faith, not data. This is structurally similar to a wellness workshop → programme upsell, which converts poorly in B2B contexts.</div>
+        </div>
+      </div>
+
+      <div class="diag-row">
+        <div class="diag-cell dim">
+          <div class="diag-dim-label">Report Quality</div>
+          <div class="diag-claim">Actionable intelligence delivered to HR leaders and business managers — concise, decision-ready, designed for executive consumption.</div>
+          <span class="gap-badge gap-med">Gap: Medium</span>
+        </div>
+        <div class="diag-cell">
+          <div class="diag-reality">Reports are verbose, chart-heavy, and inconsistently structured — each variable report uses a different format and layout. This is a symptom of the platform being built around the psychologist's analytical process rather than the manager's decision-making need. An HR head at an FMCG company needs to know: "What do I do with this person on Monday?" Current outputs do not answer that question clearly.</div>
+        </div>
+      </div>
+
+      <div class="diag-row">
+        <div class="diag-cell dim">
+          <div class="diag-dim-label">Technology Stack</div>
+          <div class="diag-claim">AI-powered, backed by a senior US-based technology advisor. Modern analytics infrastructure capable of delivering behavioural intelligence at scale.</div>
+          <span class="gap-badge gap-high">Gap: High</span>
+        </div>
+        <div class="diag-cell">
+          <div class="diag-reality">The platform is built on PHP with rule-based statistical analysis. There are no ML models, no clustering or classification of behavioural patterns, and no longitudinal tracking of coaching outcomes. PHP is not the issue per se — it is that rule-based logic cannot deliver what "AI-powered intelligence" claims. Any sophisticated buyer who asks one technical question will surface this gap immediately.</div>
+        </div>
+      </div>
+
+      <div class="diag-row">
+        <div class="diag-cell dim">
+          <div class="diag-dim-label">Market Focus</div>
+          <div class="diag-claim">Clear beachhead in Indian workplaces — FMCG salesforces, factories, family businesses — now expanding to capture the education crisis opportunity.</div>
+          <span class="gap-badge gap-med">Gap: Medium</span>
+        </div>
+        <div class="diag-cell">
+          <div class="diag-reality">Two arenas are being pursued simultaneously without a validated win in either. The education pivot is responding to a real crisis (NEET, CBSE anxiety) but is being added before the core workforce business has closed even five institutional case studies. The risk: resource split before proof of concept, and an institutional education buyer who moves slowly and demands clinical advisory backing the platform does not yet have.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNNEL ANATOMY -->
+<section id="funnel">
+  <div class="container">
+    <div class="section-head">
+      <h3>Part 3 — Business model anatomy</h3>
+      <h2>A three-stage funnel with no gravity</h2>
+      <p>The core commercial problem is structural, not cosmetic. Each stage of the model has a conversion problem that cannot be fixed with better marketing.</p>
+    </div>
+
+    <div class="funnel-wrap">
+      <div class="funnel-stage funnel-ok">
+        <div class="funnel-num">1</div>
+        <div class="funnel-content">
+          <h4>Assessment — 240 tendencies inventory</h4>
+          <p>The entry point works as a curiosity driver. A structured psychometric assessment creates interest and personal resonance — people want to understand themselves. This stage has genuine appeal and can acquire users.</p>
+          <div style="color: var(--accent-ok); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; margin-top: 0.6rem;">✓ This stage works</div>
+        </div>
+      </div>
+      <div class="funnel-arrow">↓</div>
+      <div class="funnel-stage funnel-warn">
+        <div class="funnel-num">2</div>
+        <div class="funnel-content">
+          <h4>Personal discussion — human-led debrief</h4>
+          <p>Every assessment user requires a trained human debrief session. This is framed as premium but functions as a required operational cost. There is no self-serve layer, no AI-powered interpretation, and no mechanism for the user to derive value independently from the report.</p>
+          <div class="funnel-problem">No value without human intervention = not a platform, a consultancy</div>
+          <div class="funnel-problem">Bottleneck grows proportionally with users = inverse unit economics</div>
+        </div>
+      </div>
+      <div class="funnel-arrow">↓</div>
+      <div class="funnel-stage funnel-crit">
+        <div class="funnel-num">3</div>
+        <div class="funnel-content">
+          <h4>Coaching programme — ongoing relationship</h4>
+          <p>The highest-value tier asks for the highest commitment — time, money, personal vulnerability — with the least evidence. There is no outcome tracking, no before-after measurement, no published case evidence, and no peer accountability structure. The coaching offer is essentially faith-based, which is a high barrier for individual buyers and near-impossible for institutional B2B buyers with procurement requirements.</p>
+          <div class="funnel-problem">No outcome proof = corporate buyer cannot justify budget</div>
+          <div class="funnel-problem">No tracking mechanism = no data to improve the programme</div>
+          <div class="funnel-problem">No peer or group structure = high dropout risk</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pull-quote">
+      <p>"Astrology is not the problem with this model. The problem is that astrology at least has the pooja as a visible ritual of action. This coaching funnel offers an action — but the outcome is unmeasured, untraceable, and therefore unsellable to any CFO who asks 'what did we get for this?'"</p>
+      <cite>— Funnel analysis, June 2026</cite>
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <h3 style="margin-bottom: 1rem;">The unit economics problem</h3>
+      <p style="font-size: 0.9rem; color: var(--ink-soft); line-height: 1.7;">A platform business scales because the cost of serving the next user is near-zero. A consultancy business scales by adding more humans. Risen is currently priced and positioned as a platform but operationally structured as a consultancy. Until the discussion and coaching phases can be partially automated — through structured AI-powered report interpretation, group coaching cohorts, and app-based progress tracking — the model cannot achieve platform economics. Every client Dr. Karthik adds today adds proportional cost, not marginal revenue.</p>
+    </div>
+  </div>
+</section>
+
+<!-- THREATS -->
+<section id="threats">
+  <div class="container">
+    <div class="section-head">
+      <h3>Part 4 — Threats landscape</h3>
+      <h2>Five forces that threaten the window</h2>
+      <p>The behavioural intelligence space is not static. The gap Risen has identified will attract better-capitalised players. Time is a factor.</p>
+    </div>
+
+    <table class="threat-table">
+      <thead>
+        <tr>
+          <th style="width: 22%;">Threat</th>
+          <th style="width: 15%;">Level</th>
+          <th>Nature of risk</th>
+          <th style="width: 28%;">What it means for Risen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Global HR platforms entering India</strong><br><span style="font-size:0.78rem; color: var(--ink-faint);">SHL, Mercer, Korn Ferry</span></td>
+          <td><span class="threat-level tl-critical">Critical</span></td>
+          <td style="font-size: 0.85rem;">These platforms have validated instruments, enterprise sales teams, and existing client relationships in India. As the market matures they will localise their India offering. They are not doing Indian-context intelligence yet — but they can.</td>
+          <td style="font-size: 0.85rem;">Risen must prove India-context depth before these players localise. The window is 18–24 months. After that, competing on features becomes very hard.</td>
+        </tr>
+        <tr>
+          <td><strong>AI-native competitors</strong><br><span style="font-size:0.78rem; color: var(--ink-faint);">Startups with ML-first build</span></td>
+          <td><span class="threat-level tl-critical">Critical</span></td>
+          <td style="font-size: 0.85rem;">A well-funded Indian startup building a Python/ML-based behavioural analytics platform for FMCG or manufacturing could execute Risen's vision with better technology in 12 months. The concept is not patented and the market gap is visible.</td>
+          <td style="font-size: 0.85rem;">The PHP stack is the most urgent risk. A competitor who builds ML-native from day one will have a structural technology advantage that is very hard to overcome.</td>
+        </tr>
+        <tr>
+          <td><strong>Internet coaching saturation</strong><br><span style="font-size:0.78rem; color: var(--ink-faint);">Workshop → programme models</span></td>
+          <td><span class="threat-level tl-high">High</span></td>
+          <td style="font-size: 0.85rem;">The "9-day workshop → high-ticket programme" model is widely distrusted by the market. Risen's funnel superficially resembles this pattern. Buyer scepticism is high and growing. Any coaching offer without independent outcome evidence will face this headwind immediately.</td>
+          <td style="font-size: 0.85rem;">Outcome evidence is not optional — it is a trust prerequisite. Without it, Risen's coaching programme will be categorised with scam models regardless of the psychometric rigour behind it.</td>
+        </tr>
+        <tr>
+          <td><strong>Report quality as a trust signal</strong><br><span style="font-size:0.78rem; color: var(--ink-faint);">First impression = credibility</span></td>
+          <td><span class="threat-level tl-high">High</span></td>
+          <td style="font-size: 0.85rem;">In a category built entirely on expertise and credibility, inconsistent report formatting and excessive verbosity signal lack of product maturity. A senior HR buyer who receives a 40-page variable-format report will not progress to the coaching conversation.</td>
+          <td style="font-size: 0.85rem;">Report design is brand. Every report that goes out is a credibility statement. The current output quality is working against the positioning, not for it.</td>
+        </tr>
+        <tr>
+          <td><strong>Premature market expansion</strong><br><span style="font-size:0.78rem; color: var(--ink-faint);">Workforce + education simultaneously</span></td>
+          <td><span class="threat-level tl-medium">Medium</span></td>
+          <td style="font-size: 0.85rem;">Pursuing the education sector before the workforce sector is proven risks credibility dilution. The NEET crisis is a real opening but education buyers have different sales cycles, risk profiles, and procurement processes than HR buyers. Two complex markets with no proven win in either is the definition of stretched focus.</td>
+          <td style="font-size: 0.85rem;">Pick one arena, win there, then expand. The education pivot should be shelved for 12 months until the first three workforce institutional clients have been landed and case-studied.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TECH AUDIT -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <h3>Part 5 — Technology audit</h3>
+      <h2>The stack is the ceiling</h2>
+      <p>Technology choices constrain what is analytically possible. Current choices constrain significantly.</p>
+    </div>
+
+    <div class="tech-audit">
+      <div class="tech-cell problem">
+        <div class="tech-cell-label">Current state — constraints</div>
+        <ul>
+          <li>PHP backend — adequate for form handling, inadequate for ML inference or real-time analytics pipelines</li>
+          <li>Rule-based statistical analysis — no clustering, no classification, no predictive models</li>
+          <li>No longitudinal tracking — coaching outcomes are invisible, uncaptured, unimprovable</li>
+          <li>No API architecture — cannot integrate with HRMS, payroll, or performance management systems</li>
+          <li>No scoring standardisation — reports vary because there is no central scoring engine enforcing consistency</li>
+          <li>No A/B or cohort analysis capability — no way to know what works in the coaching programme</li>
+        </ul>
+      </div>
+      <div class="tech-cell solution">
+        <div class="tech-cell-label">What the vision requires — minimum viable</div>
+        <ul>
+          <li>Python backend with FastAPI or Django — enables ML model integration and data pipeline construction</li>
+          <li>ML layer: scikit-learn or XGBoost for initial clustering and pattern classification of the 240-tendency space</li>
+          <li>Longitudinal data model — every assessment, every session, every coaching intervention timestamped and linked to a user profile</li>
+          <li>Standardised report engine — one template system rendering consistent outputs regardless of which tendencies are being reported</li>
+          <li>Coaching tracking module — pre/post scores, session notes, goal completion, 30/60/90-day check-ins</li>
+          <li>Simple API endpoints — at minimum for HRMS data import to contextualise assessments</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.7;">
+      <strong style="color: var(--ink);">A note on the "AI advisor":</strong> Claiming AI capability that is not present in the product is a credibility risk, not a positioning asset. Any technically literate buyer — an HR tech buyer, a procurement team, a potential investor — will ask to see the model. Rule-based logic described as AI is discoverable. The better positioning is honest differentiation: India-context psychometric depth plus structured coaching rigour. That is genuinely differentiated without overstating.
+    </p>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-head">
+      <h3>Part 6 — The path forward</h3>
+      <h2>What needs to happen, in what order</h2>
+      <p>The vision is achievable. The sequence matters more than the speed. Each phase must deliver evidence before the next begins.</p>
+    </div>
+
+    <div class="roadmap">
+      <div class="roadmap-phase">
+        <div class="roadmap-phase-left">
+          <div class="roadmap-phase-label">PHASE 1</div>
+          <div class="roadmap-phase-title">Foundation repair</div>
+          <div class="roadmap-phase-time">Months 1–6</div>
+        </div>
+        <div class="roadmap-phase-right">
+          <ul class="roadmap-items">
+            <li>Pick one beachhead: SalesMind for FMCG salesforces. One product, one sector, one ICP — do not expand until this is proven.</li>
+            <li>Redesign the report format entirely. One template, one decision-per-page structure, max 8 pages. Test with 5 actual managers and ask: "What do you do on Monday with this?" Redesign until the answer is clear.</li>
+            <li>Build a minimal outcome tracking module — even a structured Google Sheet counts at this stage. Capture pre-score, 30-day, 60-day, 90-day scores for every coaching client.</li>
+            <li>Shelf the education vertical. It costs focus and delivers no revenue in the next 12 months for an unproven platform.</li>
+            <li>Commission a third-party validation study of the 240-tendency taxonomy against Indian workforce norms. Even a small-sample validation study creates a credibility asset no competitor can copy.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="roadmap-phase">
+        <div class="roadmap-phase-left">
+          <div class="roadmap-phase-label">PHASE 2</div>
+          <div class="roadmap-phase-title">Evidence building</div>
+          <div class="roadmap-phase-time">Months 6–12</div>
+        </div>
+        <div class="roadmap-phase-right">
+          <ul class="roadmap-items">
+            <li>Land 3–5 paying FMCG institutional clients for SalesMind assessments. These can be pilot-priced. What matters is getting real organisational data and real outcome tracking started.</li>
+            <li>Begin Python migration for the analytics layer — this can run parallel to PHP for front-end and form handling. Build the scoring engine and report generator in Python first.</li>
+            <li>Introduce group coaching cohorts — 6–8 people per cohort. This changes the unit economics, creates peer accountability structures, and dramatically improves coaching completion rates.</li>
+            <li>Publish the first outcome case study: before-after sales conversion data, with full methodology. Even one credible case study changes the sales conversation entirely.</li>
+            <li>Create a self-serve report interpretation layer — a structured AI-powered debrief that the user can access without a human session. This is the first step toward platform economics.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="roadmap-phase">
+        <div class="roadmap-phase-left">
+          <div class="roadmap-phase-label">PHASE 3</div>
+          <div class="roadmap-phase-title">Platform build</div>
+          <div class="roadmap-phase-time">Months 12–24</div>
+        </div>
+        <div class="roadmap-phase-right">
+          <ul class="roadmap-items">
+            <li>Launch the second product line: WorkPulse for manufacturing/shopfloor — only after SalesMind has 5+ case studies and the outcome model is working.</li>
+            <li>Build ML clustering on the 240-tendency dataset — by this point there will be enough real organisational data to train meaningful models. This is when the AI claim becomes real.</li>
+            <li>Develop HRMS integration API — connect to Darwinbox, greytHR, or Keka (the dominant Indian HRMS platforms) to contextualise assessment data within the client's existing people data.</li>
+            <li>Introduce the family doctor model as a named premium tier — annual retainer, quarterly check-ins, longitudinal behavioural tracking. This is now credible because the data infrastructure exists.</li>
+            <li>Revisit the education vertical with a fully developed methodology, a clinical advisory partnership, and the credibility of a proven workforce track record behind it.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<div class="closing">
+  <div class="container" style="max-width: 640px;">
+    <h2>The window is real.<br><span class="closing-accent">What happens in the next six months is decisive.</span></h2>
+    <p>Risen PsyLabs has a genuine insight into a market gap. Indian workplaces are badly served by the existing psychometric industry. The behavioural risk intelligence framing is legitimate and differentiated. But insight without execution becomes someone else's business. The risks outlined in this assessment — technology ceiling, funnel without gravity, premature expansion, report quality — are all solvable. None of them require external funding to begin fixing. They require sequencing, discipline, and the willingness to prove before scaling.</p>
+    <p style="margin-top: 1.5rem;">The family doctor model is a worthy vision. Build the clinical track record first. The vision follows from the evidence — not the other way around.</p>
+  </div>
+</div>
+
+<!-- FOOTNOTE -->
+<div class="footnote">
+  <div class="container">
+    <span class="footnote-text">Risen PsyLabs — Independent Strategic Assessment · Prepared June 2026 · Confidential</span>
+    <span class="footnote-text">Assessment basis: platform review, positioning deck analysis, business model evaluation · Yuge Hermeneutic / Terklogy Analytics</span>
+  </div>
+</div>
+
+</body>
+</html>
